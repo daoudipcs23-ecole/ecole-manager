@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecole Manager PRO - Abidjan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16205B">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="page">
+
+<!-- PAGE BLOQUEE -->
+<div id="blockedPage" class="hidden">
+  <div class="login-box" style="border:2px solid red">
+    <h1>🔒 Essai Terminé</h1>
+    <p>Ton mois gratuit de 30 jours est fini.</p>
+    <p>Pour continuer, paie <b id="prixAfficheBloque">15000 F</b> sur :</p>
+    <div id="paiementsBloque" class="card" style="text-align:left"></div>
+    <p>Ensuite envoie la preuve :</p>
+    <button onclick="demanderDeblocage()">📲 Envoyer preuve sur WhatsApp</button>
+    <hr>
+    <p>Tu as un code de déblocage ?</p>
+    <input id="codeDeblocage" placeholder="Code donné par l'admin">
+    <button onclick="debloquerAvecCode()" style="background:green">Débloquer</button>
+    <br><br><button onclick="ouvrirAdmin()" style="background:#333">Je suis l'Admin</button>
+  </div>
+</div>
+
+<!-- CONNEXION -->
+<div id="loginPage">
+  <div class="login-box">
+    <h1>🎓 Ecole Manager</h1>
+    <p>Gestion d'école pour Abidjan</p>
+    <p id="trialInfo">1er mois gratuit - Ensuite 15.000 F / mois</p>
+    <input id="ecoleNom" placeholder="Nom de l'école ex: Les Champions">
+    <input id="pinInput" type="password" maxlength="4" inputmode="numeric" placeholder="Crée ton Code PIN (4 chiffres)">
+    <button onclick="seConnecter()">Entrer dans mon école →</button>
+    <small>⚠️ Ne partage ton PIN à personne. Sans PIN, personne ne peut voir les élèves.</small>
+    <br><br><button onclick="ouvrirAdmin()" style="background:#333">⚙️ Panneau Admin (Toi le créateur)</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminPage" class="hidden">
+  <div class="login-box">
+    <h2>⚙️ Panneau Admin - TOI SEUL</h2>
+    <p>Change tes moyens de paiement ici. Les écoles verront ces numéros quand elles doivent payer.</p>
+    <input id="adminWave" placeholder="Ton numéro Wave ex: 0700000000">
+    <input id="adminOrange" placeholder="Ton numéro Orange Money">
+    <input id="adminMTN" placeholder="Ton numéro MTN MoMo">
+    <input id="adminPrix" type="number" placeholder="Prix par mois ex: 15000">
+    <input id="adminWhatsApp" placeholder="Ton WhatsApp pour recevoir les preuves ex: 0700000000">
+    <input id="adminCodeSecret" placeholder="Ton code secret ex: ABIDJAN2026">
+    <button onclick="sauvegarderAdmin()">Sauvegarder mes paiements</button>
+    <button onclick="fermerAdmin()" style="background:#666">Retour</button>
+    <p id="adminCodeGen"></p>
+    <button onclick="genererCodeClient()" style="background:green">Générer un code de déblocage pour un client</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appPage" class="hidden">
+  <header><div><b id="nomEcoleAffiche"></b><br><small id="joursRestants"></small></div><button class="btn-small" onclick="deconnexion()">Quitter</button></header>
+  <nav>
+    <button class="nav-btn active" onclick="showTab('dashboard',this)">📊 Tableau</button>
+    <button class="nav-btn" onclick="showTab('eleves',this)">👨‍🎓 Élèves</button>
+    <button class="nav-btn" onclick="showTab('paiements',this)">💰 Paiements</button>
+    <button class="nav-btn" onclick="showTab('notes',this)">📝 Notes</button>
+    <button class="nav-btn" onclick="showTab('absences',this)">📅 Absences</button>
+  </nav>
+
+  <section id="tab-dashboard" class="tab">
+    <div class="grid">
+      <div class="stat"><span id="statEleves">0</span><label>Élèves</label></div>
+      <div class="stat green"><span id="statArgent">0 F</span><label>Encaissé</label></div>
+      <div class="stat red"><span id="statImpayes">0</span><label>Non payés</label></div>
+      <div class="stat orange"><span id="statMoyenne">0</span><label>Moyenne</label></div>
+    </div>
+    <div class="card"><h3>⚠️ Élèves qui n'ont pas payé</h3><div id="listeImpayes"></div></div>
+    <div class="card"><h3>🆕 Derniers élèves</h3><div id="derniersEleves"></div></div>
+  </section>
+
+  <section id="tab-eleves" class="tab hidden">
+    <div class="card"><h3>➕ Ajouter un élève</h3>
+      <input id="nomEleve" placeholder="Nom complet ex: Koffi Yao">
+      <select id="classeEleve"><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option></select>
+      <input id="telParent" placeholder="WhatsApp parent ex: 0701234567">
+      <button onclick="ajouterEleve()">Ajouter l'élève</button></div>
+    <div class="card"><input id="recherche" placeholder="🔍 Rechercher un élève..." oninput="chargerDonnees()"><div id="listeEleves"></div></div>
+  </section>
+
+  <section id="tab-paiements" class="tab hidden">
+    <div class="card"><h3>💰 Enregistrer un paiement</h3><select id="elevePaiement"></select><input id="montantPaiement" type="number" placeholder="Montant ex: 25000"><select id="motifPaiement"><option>Scolarité</option><option>Inscription</option><option>Cantine</option><option>Transport</option></select><button onclick="ajouterPaiement()">Enregistrer</button></div>
+    <div class="card"><h3>Historique</h3><div id="historiquePaiements"></div></div>
+  </section>
+
+  <section id="tab-notes" class="tab hidden">
+    <div class="card"><h3>📝 Ajouter une note</h3><select id="eleveNote"></select><select id="matiereNote"><option>Maths</option><option>Français</option><option>Anglais</option><option>Histoire-Géo</option><option>Sciences</option></select><input id="valeurNote" type="number" placeholder="Note sur 20 ex: 15"><button onclick="ajouterNote()">Enregistrer + WhatsApp</button></div>
+    <div class="card"><h3>Dernières notes</h3><div id="listeNotes"></div></div>
+  </section>
+
+  <section id="tab-absences" class="tab hidden">
+    <div class="card"><h3>📅 Marquer une absence</h3><select id="eleveAbsence"></select><input id="dateAbsence" type="date"><button onclick="ajouterAbsence()">Marquer absent + WhatsApp</button></div>
+    <div class="card"><h3>Absences récentes</h3><div id="listeAbsences"></div></div>
+  </section>
+</div>
+</div>
+<script src="app.js"></script>
+<script>
+//if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+/* =====================================================
+   Ecole Manager PRO - thème « Cahier Seyès »
+   Papier réglé, encre bleue, stylo rouge du maître,
+   tampons « Payé / Non payé ».
+   ===================================================== */
+*{box-sizing:border-box}
+
+:root{
+  --encre:#16205B;          /* encre bleu-noir : texte */
+  --encre-vive:#1B2A8C;     /* encre bleue : boutons */
+  --encre-ombre:#0C1340;    /* ombre des boutons */
+  --stylo-rouge:#C81E3A;    /* stylo du maître : titres, alertes */
+  --vert:#1E7B4F;           /* vert : payé, encaissé */
+  --orange-ci:#B8500A;      /* orange : focus clavier */
+  --papier:#FBFCFF;
+  --bureau:#DCE3F4;
+  --crayon:#9DB0E2;
+  --discret:#4A5380;
+  --reglure:rgba(87,119,214,.30);
+  --reglure-fine:rgba(87,119,214,.13);
+  --pointille:rgba(22,32,91,.28);
+  --feuille:rgba(87,119,214,.35);
+  --afficheur:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;
+  --texte:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;
+  background:var(--bureau);
+  color:var(--encre);
+  font-family:var(--texte);
+  font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* La page = une feuille Seyès posée sur le bureau */
+.page{
+  position:relative;
+  max-width:600px;min-height:100vh;
+  margin:0 auto;
+  padding:14px 14px 48px 38px;
+  background-color:var(--papier);
+  background-image:
+    linear-gradient(to right,var(--reglure) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--reglure) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--reglure-fine) 1px,transparent 1px);
+  background-size:32px 32px,32px 32px,100% 8px;
+  background-position:6px 0,0 0,0 0;
+  box-shadow:0 0 0 1px rgba(22,32,91,.14),0 18px 40px -18px rgba(22,32,91,.45);
+}
+/* Marge rouge du cahier */
+.page::before{
+  content:"";position:absolute;top:0;bottom:0;left:24px;width:2px;
+  background:var(--stylo-rouge);opacity:.55;pointer-events:none;
+}
+.hidden{display:none!important}
+
+/* ---------- Typographie ---------- */
+h1,h2,h3{
+  font-family:var(--afficheur);
+  color:var(--encre);
+  margin:0 0 .5em;line-height:1.15;
+  font-optical-sizing:auto;
+}
+h1{font-size:clamp(1.9rem,8vw,2.6rem);font-weight:800;letter-spacing:-.025em}
+h2{font-size:1.55rem;font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+/* Titre souligné en rouge, comme au tableau */
+h1,h2{
+  text-decoration:underline;
+  text-decoration-color:var(--stylo-rouge);
+  text-decoration-thickness:3px;
+  text-underline-offset:.2em;
+  text-decoration-skip-ink:none;
+}
+p{margin:.5em 0 .9em;max-width:62ch}
+small{display:inline-block;font-size:.85rem;line-height:1.45;color:var(--discret)}
+b{font-weight:700}
+hr{border:none;border-top:1px dashed var(--crayon);margin:18px 0}
+
+/* ---------- Boîtes de connexion : étiquette de cahier ---------- */
+.login-box{
+  position:relative;
+  background:#fff;
+  padding:30px 24px 26px;
+  margin-top:28px;
+  text-align:left;
+  border:2px solid var(--encre);
+  border-radius:4px;
+  box-shadow:6px 6px 0 var(--feuille);
+}
+.login-box::after{
+  content:"";position:absolute;inset:6px;
+  border:1px solid var(--crayon);border-radius:2px;
+  pointer-events:none;
+}
+
+/* ---------- Champs ---------- */
+input,select{
+  width:100%;
+  padding:12px;margin:6px 0;
+  background:#fff;color:var(--encre);
+  border:1.5px solid var(--crayon);border-radius:4px;
+  font:inherit;font-size:1rem;
+}
+input::placeholder{color:#6B74A3;opacity:1}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--encre-vive);
+  box-shadow:0 0 0 3px rgba(27,42,140,.18);
+}
+
+/* ---------- Boutons : enfoncés comme un tampon ---------- */
+button{
+  width:100%;
+  padding:13px 16px;margin-top:6px;
+  background:var(--encre-vive);color:#fff;
+  border:none;border-radius:6px;
+  font-family:var(--afficheur);font-size:1rem;font-weight:700;letter-spacing:.005em;
+  cursor:pointer;
+  box-shadow:0 3px 0 var(--encre-ombre);
+  transition:transform .08s,box-shadow .08s;
+}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--encre-ombre)}
+button:focus-visible{outline:3px solid var(--orange-ci);outline-offset:2px}
+
+/* ---------- En-tête : couverture du cahier ---------- */
+header{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  background:var(--encre);color:#fff;
+  padding:14px 16px;margin-bottom:12px;
+  border-radius:6px;
+  box-shadow:4px 4px 0 var(--feuille);
+}
+header b{font-family:var(--afficheur);font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+header small{color:#C9D4FF}
+.btn-small{
+  flex:none;width:auto;margin:0;padding:8px 14px;
+  background:var(--stylo-rouge);
+  border-radius:4px;font-size:.9rem;
+  box-shadow:0 2px 0 #7A0F22;
+}
+
+/* ---------- Navigation : onglets de classeur ---------- */
+nav{
+  display:flex;gap:4px;
+  overflow-x:auto;
+  margin-bottom:14px;
+  border-bottom:2px solid var(--encre);
+}
+.nav-btn{
+  flex:0 0 auto;width:auto;margin:0;
+  white-space:nowrap;
+  padding:10px 14px;
+  background:#DCE5FA;color:var(--encre);
+  border:1.5px solid var(--crayon);border-bottom:none;
+  border-radius:8px 8px 0 0;
+  font-family:var(--texte);font-size:.92rem;font-weight:700;
+  box-shadow:none;
+}
+.nav-btn:active{transform:none;box-shadow:none}
+.nav-btn.active{background:var(--encre);color:#fff;border-color:var(--encre)}
+
+/* ---------- Feuilles (cartes) ---------- */
+.card{
+  background:#fff;
+  padding:16px;margin-bottom:14px;
+  border:1px solid rgba(22,32,91,.2);border-radius:4px;
+  box-shadow:3px 3px 0 var(--feuille);
+}
+
+/* ---------- Tableau de bord ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{
+  background:#fff;text-align:left;
+  padding:14px 14px 12px;
+  border:1px solid rgba(22,32,91,.2);border-radius:2px;
+  box-shadow:3px 3px 0 var(--feuille);
+}
+.stat span{
+  display:inline-block;
+  font-family:var(--afficheur);
+  font-size:clamp(1.35rem,6vw,1.9rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  color:var(--encre);
+}
+.stat label{display:block;margin-top:4px;font-size:.88rem;color:var(--discret)}
+.stat.green span{color:var(--vert)}
+.stat.red span{color:var(--stylo-rouge)}
+/* La moyenne est entourée au stylo rouge, comme une note corrigée */
+.stat.orange span{
+  color:var(--encre);
+  padding:2px 14px;margin-left:-6px;
+  border:2.5px solid var(--stylo-rouge);
+  border-radius:52% 48% 50% 50% / 55% 50% 50% 45%;
+  transform:rotate(-2deg);
+}
+
+/* ---------- Listes : lignes pointillées ---------- */
+.eleve-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 0;
+  border-bottom:1px dashed var(--pointille);
+}
+.eleve-row:last-child{border-bottom:none}
+.eleve-row b{font-family:var(--afficheur);font-size:1.02rem;font-weight:700}
+.eleve-row > div:last-child{flex:none;text-align:right}
+
+#listeImpayes > div,#derniersEleves > div,#historiquePaiements > div,
+#listeNotes > div,#listeAbsences > div{
+  padding:8px 0;border-bottom:1px dashed var(--pointille);
+}
+#listeImpayes > div:last-child,#derniersEleves > div:last-child,#historiquePaiements > div:last-child,
+#listeNotes > div:last-child,#listeAbsences > div:last-child{border-bottom:none}
+
+/* ---------- Tampons Payé / Non payé : l'élément signature ---------- */
+.badge{
+  display:inline-block;
+  margin:3px 4px 7px;padding:2px 9px;
+  font-family:var(--afficheur);font-size:.8rem;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;
+  color:var(--encre);background:transparent;
+  border:2px solid currentColor;border-radius:4px;
+  outline:1px solid currentColor;outline-offset:2px;
+  transform:rotate(-5deg);
+  opacity:.92;
+}
+.badge.paye{color:var(--vert)}
+.badge.non{color:var(--stylo-rouge)}
+
+.btn-del{
+  width:auto;margin:0;padding:10px 0 10px 12px;
+  background:none;color:var(--stylo-rouge);
+  border-radius:0;box-shadow:none;
+  font-family:var(--texte);font-size:.85rem;font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.btn-del:active{transform:none;box-shadow:none}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width:420px){
+  .page{padding-left:30px;padding-right:10px}
+  .page::before{left:18px}
+  .login-box{padding:26px 18px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  button{transition:none}
+}

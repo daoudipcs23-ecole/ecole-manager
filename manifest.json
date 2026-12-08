@@ -1,0 +1,10 @@
+{
+  "name": "Ecole Manager PRO",
+  "short_name": "Ecole Manager",
+  "description": "Gestion d'école pour Abidjan - Élèves, Paiements, Notes, Absences",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#1a73e8",
+  "theme_color": "#1a73e8",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
