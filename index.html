@@ -3,117 +3,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ecole Manager PRO - Abidjan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#16205B">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+<title>Ecole Manager - V2 Sécurisée</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f1f5f9;color:#0f172a}.top{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between}.card{background:#fff;margin:12px;padding:16px;border-radius:12px}input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}button{background:#0ea5e9;color:#fff;border:none;font-weight:bold;cursor:pointer}button.green{background:#16a34a}button.orange{background:#f97316}button.dark{background:#0f172a}.row{display:flex;gap:8px}.row>*{flex:1}.kpi{display:flex;gap:10px}.kpi div{flex:1;background:#fff;padding:14px;border-radius:12px;text-align:center}.badge{background:#fee2e2;color:#b91c1c;padding:4px 8px;border-radius:20px;font-size:12px}.badge.ok{background:#dcfce7;color:#166534}.eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin:8px 0}.hidden{display:none}
+@media print{body *{visibility:hidden}#recu,#recu *{visibility:visible}#recu{position:absolute;left:0;top:0;width:100%}.no-print{display:none!important}}
+#recu{border:2px solid #000;padding:20px;margin:10px;background:#fff}
+.sign{display:flex;justify-content:space-between;margin-top:40px}.cachet{border:2px dashed #0f172a;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px}
+</style>
 </head>
 <body>
-<div class="page">
+<div class="top no-print"><b>🎓 Ecole Manager V2 - Sécurisée</b><span id="ecoleNom"></span></div>
 
-<!-- PAGE BLOQUEE -->
-<div id="blockedPage" class="hidden">
-  <div class="login-box" style="border:2px solid red">
-    <h1>🔒 Essai Terminé</h1>
-    <p>Ton mois gratuit de 30 jours est fini.</p>
-    <p>Pour continuer, paie <b id="prixAfficheBloque">15000 F</b> sur :</p>
-    <div id="paiementsBloque" class="card" style="text-align:left"></div>
-    <p>Ensuite envoie la preuve :</p>
-    <button onclick="demanderDeblocage()">📲 Envoyer preuve sur WhatsApp</button>
-    <hr>
-    <p>Tu as un code de déblocage ?</p>
-    <input id="codeDeblocage" placeholder="Code donné par l'admin">
-    <button onclick="debloquerAvecCode()" style="background:green">Débloquer</button>
-    <br><br><button onclick="ouvrirAdmin()" style="background:#333">Je suis l'Admin</button>
-  </div>
+<div id="login" class="card">
+<h2>Bienvenue - Gestion d'école Abidjan</h2>
+<p>1er mois gratuit - Ensuite 15 000 F / mois</p>
+<input id="nomEcole" placeholder="Nom de ton école" maxlength="50" autocomplete="off">
+<input id="pinEcole" placeholder="PIN à 4 chiffres" inputmode="numeric" maxlength="4" autocomplete="off">
+<button onclick="entrer()">Entrer dans mon école →</button>
+<p id="msgLogin" style="color:red;font-size:13px"></p>
 </div>
 
-<!-- CONNEXION -->
-<div id="loginPage">
-  <div class="login-box">
-    <h1>🎓 Ecole Manager</h1>
-    <p>Gestion d'école pour Abidjan</p>
-    <p id="trialInfo">1er mois gratuit - Ensuite 15.000 F / mois</p>
-    <input id="ecoleNom" placeholder="Nom de l'école ex: Les Champions">
-    <input id="pinInput" type="password" maxlength="4" inputmode="numeric" placeholder="Crée ton Code PIN (4 chiffres)">
-    <button onclick="seConnecter()">Entrer dans mon école →</button>
-    <small>⚠️ Ne partage ton PIN à personne. Sans PIN, personne ne peut voir les élèves.</small>
-    <br><br><button onclick="ouvrirAdmin()" style="background:#333">⚙️ Panneau Admin (Toi le créateur)</button>
-  </div>
+<div id="app" class="hidden">
+<div class="card no-print">
+<div class="kpi"><div><small>Élèves</small><h2 id="nbEleves">0</h2></div><div><small>Encaissé</small><h2 id="total">0 F</h2></div><div><small>Impayés</small><h2 id="nbImpayes">0</h2></div></div>
+<div class="row"><button class="orange" onclick="showImpayes()">⚠️ Voir les Impayés</button><button onclick="showTous()">👥 Voir Tous</button></div>
+<div class="row"><button class="green" onclick="exportData()">💾 Sauvegarder</button><button class="dark" onclick="document.getElementById('importFile').click()">📂 Restaurer</button><input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)"></div>
+</div>
+<div class="card no-print">
+<h3>➕ Ajouter un élève</h3>
+<input id="nomEleve" placeholder="Nom et prénom" maxlength="60">
+<select id="niveauEleve"><option>Maternelle</option><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>2nde</option><option>1ère</option><option>Terminale</option><option>BTS 1</option><option>BTS 2</option><option>Licence 1</option><option>Licence 2</option><option>Licence 3</option></select>
+<input id="fraisEleve" placeholder="Frais total ex: 150000" type="number" min="0" max="5000000">
+<button onclick="ajouterEleve()">Ajouter l'élève</button>
+</div>
+<div class="card no-print"><h3>💳 Abonnement - 15 000 F / mois</h3><p>Wave / Orange Money :</p><h2 style="text-align:center;color:#0ea5e9">+225 XX XX XX XX</h2><button class="green" onclick="payerAbonnement()">J’ai payé, activer sur WhatsApp</button></div>
+<div class="card"><h3 id="titreListe">Liste des élèves</h3><div id="liste"></div></div>
+<div class="card no-print"><button onclick="deconnexion()">Se déconnecter</button></div>
 </div>
 
-<!-- ADMIN -->
-<div id="adminPage" class="hidden">
-  <div class="login-box">
-    <h2>⚙️ Panneau Admin - TOI SEUL</h2>
-    <p>Change tes moyens de paiement ici. Les écoles verront ces numéros quand elles doivent payer.</p>
-    <input id="adminWave" placeholder="Ton numéro Wave ex: 0700000000">
-    <input id="adminOrange" placeholder="Ton numéro Orange Money">
-    <input id="adminMTN" placeholder="Ton numéro MTN MoMo">
-    <input id="adminPrix" type="number" placeholder="Prix par mois ex: 15000">
-    <input id="adminWhatsApp" placeholder="Ton WhatsApp pour recevoir les preuves ex: 0700000000">
-    <input id="adminCodeSecret" placeholder="Ton code secret ex: ABIDJAN2026">
-    <button onclick="sauvegarderAdmin()">Sauvegarder mes paiements</button>
-    <button onclick="fermerAdmin()" style="background:#666">Retour</button>
-    <p id="adminCodeGen"></p>
-    <button onclick="genererCodeClient()" style="background:green">Générer un code de déblocage pour un client</button>
-  </div>
+<div id="recu" class="hidden">
+<h2 style="text-align:center" id="recuEcole"></h2>
+<p style="text-align:center">Abidjan - Côte d'Ivoire<br>REÇU DE PAIEMENT</p><hr>
+<p><b>Reçu N°:</b> <span id="recuNum"></span> | <b>Date:</b> <span id="recuDate"></span></p>
+<p><b>Élève:</b> <span id="recuEleve"></span></p><p><b>Niveau:</b> <span id="recuNiveau"></span></p>
+<p><b>Montant payé:</b> <b id="recuMontant"></b></p><p><b>Total:</b> <span id="recuTotal"></span> | <b>Reste:</b> <span id="recuReste"></span></p>
+<div class="sign"><div><p>Le Parent<br><br>__________________</p></div><div class="cachet">CACHET<br>DE L'ÉCOLE</div><div><p>Le Directeur<br><br>__________________<br>Signature</p></div></div>
+<button class="no-print" onclick="window.print()">🖨️ Imprimer</button><button class="no-print" onclick="fermerRecu()">Fermer</button>
 </div>
 
-<!-- APP -->
-<div id="appPage" class="hidden">
-  <header><div><b id="nomEcoleAffiche"></b><br><small id="joursRestants"></small></div><button class="btn-small" onclick="deconnexion()">Quitter</button></header>
-  <nav>
-    <button class="nav-btn active" onclick="showTab('dashboard',this)">📊 Tableau</button>
-    <button class="nav-btn" onclick="showTab('eleves',this)">👨‍🎓 Élèves</button>
-    <button class="nav-btn" onclick="showTab('paiements',this)">💰 Paiements</button>
-    <button class="nav-btn" onclick="showTab('notes',this)">📝 Notes</button>
-    <button class="nav-btn" onclick="showTab('absences',this)">📅 Absences</button>
-  </nav>
-
-  <section id="tab-dashboard" class="tab">
-    <div class="grid">
-      <div class="stat"><span id="statEleves">0</span><label>Élèves</label></div>
-      <div class="stat green"><span id="statArgent">0 F</span><label>Encaissé</label></div>
-      <div class="stat red"><span id="statImpayes">0</span><label>Non payés</label></div>
-      <div class="stat orange"><span id="statMoyenne">0</span><label>Moyenne</label></div>
-    </div>
-    <div class="card"><h3>⚠️ Élèves qui n'ont pas payé</h3><div id="listeImpayes"></div></div>
-    <div class="card"><h3>🆕 Derniers élèves</h3><div id="derniersEleves"></div></div>
-  </section>
-
-  <section id="tab-eleves" class="tab hidden">
-    <div class="card"><h3>➕ Ajouter un élève</h3>
-      <input id="nomEleve" placeholder="Nom complet ex: Koffi Yao">
-      <select id="classeEleve"><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option></select>
-      <input id="telParent" placeholder="WhatsApp parent ex: 0701234567">
-      <button onclick="ajouterEleve()">Ajouter l'élève</button></div>
-    <div class="card"><input id="recherche" placeholder="🔍 Rechercher un élève..." oninput="chargerDonnees()"><div id="listeEleves"></div></div>
-  </section>
-
-  <section id="tab-paiements" class="tab hidden">
-    <div class="card"><h3>💰 Enregistrer un paiement</h3><select id="elevePaiement"></select><input id="montantPaiement" type="number" placeholder="Montant ex: 25000"><select id="motifPaiement"><option>Scolarité</option><option>Inscription</option><option>Cantine</option><option>Transport</option></select><button onclick="ajouterPaiement()">Enregistrer</button></div>
-    <div class="card"><h3>Historique</h3><div id="historiquePaiements"></div></div>
-  </section>
-
-  <section id="tab-notes" class="tab hidden">
-    <div class="card"><h3>📝 Ajouter une note</h3><select id="eleveNote"></select><select id="matiereNote"><option>Maths</option><option>Français</option><option>Anglais</option><option>Histoire-Géo</option><option>Sciences</option></select><input id="valeurNote" type="number" placeholder="Note sur 20 ex: 15"><button onclick="ajouterNote()">Enregistrer + WhatsApp</button></div>
-    <div class="card"><h3>Dernières notes</h3><div id="listeNotes"></div></div>
-  </section>
-
-  <section id="tab-absences" class="tab hidden">
-    <div class="card"><h3>📅 Marquer une absence</h3><select id="eleveAbsence"></select><input id="dateAbsence" type="date"><button onclick="ajouterAbsence()">Marquer absent + WhatsApp</button></div>
-    <div class="card"><h3>Absences récentes</h3><div id="listeAbsences"></div></div>
-  </section>
-</div>
-</div>
-<script src="app.js"></script>
 <script>
-//if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+// --- SÉCURITÉ : Fonctions de protection ---
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setText(id,txt){document.getElementById(id).textContent=txt}
+async function hashPIN(pin,ecole){
+  const data=new TextEncoder().encode(ecole+"::"+pin+"::ecole-manager-salt-2026");
+  const buf=await crypto.subtle.digest("SHA-256",data);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+let tentatives=0, bloqueJusqua=0;
+function cleanNom(n){return n.trim().replace(/[<>"'\/\\;]/g,"").slice(0,60).toUpperCase()}
+
+let currentEcole="",eleves=[],filtre="tous";
+function save(){try{localStorage.setItem("ecole_"+currentEcole,JSON.stringify(eleves))}catch(e){alert("Stockage plein")}}
+function load(){try{eleves=JSON.parse(localStorage.getItem("ecole_"+currentEcole)||"[]");if(!Array.isArray(eleves))eleves=[]}catch(e){eleves=[]}}
+
+async function entrer(){
+  if(Date.now()<bloqueJusqua)return setText("msgLogin","Trop d'essais. Attends 30 secondes.");
+  let n=cleanNom(document.getElementById("nomEcole").value);
+  let p=document.getElementById("pinEcole").value.trim();
+  if(!n||!/^\d{4}$/.test(p))return setText("msgLogin","Nom requis + PIN de 4 chiffres exactement.");
+  let h=await hashPIN(p,n);
+  let key="pin_hash_"+n;let saved=localStorage.getItem(key);
+  if(saved && saved!==h){tentatives++;if(tentatives>=3){bloqueJusqua=Date.now()+30000;tentatives=0;return setText("msgLogin","3 essais ratés. Bloqué 30 sec.");}return setText("msgLogin","PIN incorrect. Essai "+tentatives+"/3");}
+  if(!saved)localStorage.setItem(key,h);
+  tentatives=0;currentEcole=n;setText("ecoleNom",n);
+  document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");load();render();
+}
+function ajouterEleve(){
+  let nom=cleanNom(document.getElementById("nomEleve").value);
+  let niv=document.getElementById("niveauEleve").value;
+  let frais=parseInt(document.getElementById("fraisEleve").value||0);
+  if(!nom)return alert("Mets le nom de l'élève");
+  if(isNaN(frais)||frais<0||frais>5000000)return alert("Montant invalide (0 à 5 000 000 F)");
+  if(eleves.some(e=>e.nom===nom && e.niv===niv))return alert("Cet élève existe déjà dans cette classe.");
+  eleves.push({id:Date.now()+Math.floor(Math.random()*1000),nom,niv,frais,paye:0});save();render();
+  document.getElementById("nomEleve").value="";document.getElementById("fraisEleve").value="";
+}
+function payer(id){
+  let input=prompt("Combien payé ? (en F, chiffres uniquement)");
+  if(input===null)return;
+  let m=parseInt(input.replace(/[^0-9]/g,""));
+  if(isNaN(m)||m<=0||m>5000000)return alert("Montant invalide");
+  let e=eleves.find(x=>x.id===id);if(!e)return;
+  if(e.paye+m>e.frais)return alert("Ce montant dépasse le reste à payer : "+(e.frais-e.paye)+" F");
+  e.paye+=m;save();render();afficherRecu(e,m);
+}
+function afficherRecu(e,montant){
+  document.getElementById("recu").classList.remove("hidden");window.scrollTo(0,0);
+  setText("recuEcole",currentEcole);setText("recuNum","REC-"+Date.now().toString().slice(-6));
+  setText("recuDate",new Date().toLocaleDateString("fr-FR"));setText("recuEleve",e.nom);setText("recuNiveau",e.niv);
+  setText("recuMontant",montant.toLocaleString()+" F");setText("recuTotal",e.frais.toLocaleString()+" F");setText("recuReste",(e.frais-e.paye).toLocaleString()+" F");
+}
+function fermerRecu(){document.getElementById("recu").classList.add("hidden")}
+function showImpayes(){filtre="impayes";render()}function showTous(){filtre="tous";render()}
+function exportData(){let blob=new Blob([JSON.stringify({ecole:currentEcole,eleves,version:"V2-secure"})],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=currentEcole+"_sauvegarde.json";a.click()}
+function importData(ev){
+  let f=ev.target.files[0];if(!f||f.size>1000000)return alert("Fichier trop grand");
+  let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);let arr=d.eleves||d;if(!Array.isArray(arr))throw new Error();arr=arr.filter(e=>e && typeof e.nom==="string" && typeof e.frais==="number");eleves=arr.slice(0,2000);save();render();alert("Données restaurées !")}catch(e){alert("Fichier invalide") }};r.readAsText(f);
+}
+function supprimer(id){if(confirm("Supprimer cet élève ?")){eleves=eleves.filter(x=>x.id!==id);save();render()}}
+function deconnexion(){currentEcole="";eleves=[];location.reload()}
+function payerAbonnement(){window.open("https://wa.me/225XXXXXXXXX?text="+encodeURIComponent("Bonjour, j’ai payé mon abonnement Ecole Manager pour "+currentEcole))}
+function render(){
+  let liste=document.getElementById("liste");liste.innerHTML="";
+  let aAfficher=eleves.filter(e=>filtre==="impayes"?e.paye<e.frais:true);
+  setText("titreListe",filtre==="impayes"?"⚠️ Impayés ("+aAfficher.length+")":"Liste des élèves ("+eleves.length+")");
+  let total=0,imp=0;eleves.forEach(e=>{total+=e.paye;if(e.paye<e.frais)imp++});
+  setText("nbEleves",eleves.length);setText("total",total.toLocaleString()+" F");setText("nbImpayes",imp);
+  if(!aAfficher.length){let p=document.createElement("p");p.textContent="Aucun élève ici.";liste.appendChild(p);return;}
+  aAfficher.forEach(e=>{
+    let reste=e.frais-e.paye;
+    let div=document.createElement("div");div.className="eleve";
+    let b=document.createElement("b");b.textContent=e.nom+" - "+e.niv;div.appendChild(b);
+    let p=document.createElement("p");p.textContent=`Payé: ${e.paye.toLocaleString()} F / Total: ${e.frais.toLocaleString()} F - Reste: ${reste.toLocaleString()} F`;div.appendChild(p);
+    let s=document.createElement("span");s.className="badge"+(reste===0?" ok":"");s.textContent=reste===0?"✅ PAYÉ":"❌ NON PAYÉ";div.appendChild(s);
+    let row=document.createElement("div");row.className="row";
+    let b1=document.createElement("button");b1.className="green";b1.textContent="💰 Payer";b1.onclick=()=>payer(e.id);
+    let b2=document.createElement("button");b2.textContent="🧾 Reçu";b2.onclick=()=>afficherRecu(e,e.paye);
+    let b3=document.createElement("button");b3.className="dark";b3.textContent="Supprimer";b3.onclick=()=>supprimer(e.id);
+    row.append(b1,b2,b3);div.appendChild(row);liste.appendChild(div);
+  });
+}
 </script>
 </body>
 </html>
