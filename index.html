@@ -3,125 +3,173 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reçu - Ecole Les Champions</title>
+  <title>Ecole Manager - SaaS Sécurisé</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
     body { background: #f2f2f2; padding: 15px; }
     .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; }
-    h1 { font-size: 20px; text-align: center; margin-bottom: 5px; }
-    .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 15px; }
+    h1 { font-size: 20px; text-align: center; }
+    .subtitle { text-align: center; color: #666; font-size: 13px; margin: 10px 0 15px; }
+    .status { text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; }
+    .status.ok { background: #d4edda; color: #155724; }
+    .status.err { background: #f8d7da; color: #721c24; }
     .liste-eleve { background: #f8f8f8; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .btn-voir { background: #1a73e8; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-
-    /* POPUP RECU */
     .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; padding: 15px; z-index: 100; }
     .overlay.active { display: flex; }
     .recu-box { background: white; width: 100%; max-width: 420px; padding: 20px; border-radius: 12px; }
     .recu-header { text-align: center; border-bottom: 2px dashed #333; padding-bottom: 10px; margin-bottom: 15px; }
-    .recu-header h2 { font-size: 18px; }
-    .recu-ligne { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 15px; }
-    .recu-ligne b { text-align: right; }
-    .signature { margin-top: 25px; display: flex; justify-content: space-between; font-size: 13px; color: #555; }
+    .recu-ligne { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
     .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-    .actions button { padding: 12px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; }
+    .actions button { padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .btn-whatsapp { background: #25D366; color: white; }
     .btn-download { background: #1a73e8; color: white; }
     .btn-print { background: #ff9800; color: white; }
-    .btn-close { background: #eee; color: #333; }
+    .btn-close { background: #eee; }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <h1>ECOLE LES CHAMPIONS</h1>
-    <p class="subtitle">Liste des paiements - Décembre 2026</p>
+<div class="container">
+  <h1 id="nomEcole">Ecole Manager</h1>
+  <p class="subtitle">Liste des élèves - Données réelles Supabase</p>
+  <div id="statusBox" class="status">Connexion à Supabase...</div>
+  <div id="listeEleves"></div>
+</div>
 
-    <!-- EXEMPLE ELEVE 1 -->
-    <div class="liste-eleve">
-      <div>
-        <b>Awa Koné</b><br>
-        <span>CE1 - Payé : 15.000 F</span>
-      </div>
-      <button class="btn-voir" onclick="ouvrirRecu('Awa Koné', 'CE1', '15000', '5000', '2250700000000')">Voir reçu</button>
+<div class="overlay" id="recuPopup">
+  <div class="recu-box">
+    <div id="recuContenu">
+      <div class="recu-header"><h2 id="recuEcole">ECOLE</h2><p>Reçu de paiement</p></div>
+      <div class="recu-ligne"><span>Élève :</span><b id="rNom"></b></div>
+      <div class="recu-ligne"><span>Classe :</span><b id="rClasse"></b></div>
+      <div class="recu-ligne"><span>Montant payé :</span><b id="rPaye"></b></div>
+      <div class="recu-ligne"><span>Reste :</span><b id="rReste"></b></div>
+      <div class="recu-ligne"><span>Date :</span><b id="rDate"></b></div>
     </div>
-
-    <!-- EXEMPLE ELEVE 2 -->
-    <div class="liste-eleve">
-      <div>
-        <b>Yao Kouassi</b><br>
-        <span>CP2 - Payé : 10.000 F</span>
-      </div>
-      <button class="btn-voir" onclick="ouvrirRecu('Yao Kouassi', 'CP2', '10000', '10000', '2250500000000')">Voir reçu</button>
-    </div>
-  </div>
-
-  <!-- POPUP RECU -->
-  <div class="overlay" id="recuPopup">
-    <div class="recu-box">
-      <div id="recuContenu">
-        <div class="recu-header">
-          <h2>ECOLE LES CHAMPIONS</h2>
-          <p>Reçu de paiement</p>
-        </div>
-        <div class="recu-ligne"><span>Élève :</span><b id="rNom"></b></div>
-        <div class="recu-ligne"><span>Classe :</span><b id="rClasse"></b></div>
-        <div class="recu-ligne"><span>Montant payé :</span><b id="rPaye"></b></div>
-        <div class="recu-ligne"><span>Reste à payer :</span><b id="rReste"></b></div>
-        <div class="recu-ligne"><span>Date :</span><b id="rDate"></b></div>
-        <div class="signature">
-          <span>Signature Directeur</span>
-          <span>________________</span>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn-whatsapp" onclick="envoyerWhatsApp()">🟢 Envoyer sur WhatsApp</button>
-        <button class="btn-download" onclick="telechargerPDF()">⬇️ Télécharger en PDF</button>
-        <button class="btn-print" onclick="imprimerRecu()">🖨️ Imprimer</button>
-        <button class="btn-close" onclick="fermerRecu()">Fermer</button>
-      </div>
+    <div class="actions">
+      <button class="btn-whatsapp" onclick="envoyerWhatsApp()">🟢 Envoyer sur WhatsApp</button>
+      <button class="btn-download" onclick="telechargerPDF()">⬇️ Télécharger en PDF</button>
+      <button class="btn-print" onclick="imprimerRecu()">🖨️ Imprimer</button>
+      <button class="btn-close" onclick="fermerRecu()">Fermer</button>
     </div>
   </div>
+</div>
 
 <script>
+  // ===== BRANCHEMENT - REMPLACE ICI =====
+  const SUPABASE_URL = "COLLE_TON_URL_ICI";
+  const SUPABASE_KEY = "COLLE_TA_CLE_ANON_ICI";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
   let telParentActuel = "";
+  let nomEcoleActuel = "ECOLE MANAGER";
+
+  // SECURITE 1 : On ne récupère JAMAIS tel_parent dans la liste
+  // On récupère seulement id, nom, classe + paiements
+  async function chargerEleves() {
+    const statusBox = document.getElementById('statusBox');
+    const { data: eleves, error } = await supabaseClient
+      .from('eleves')
+      .select('id, nom, classe, paiements(montant_paye, reste_a_payer)')
+      .order('nom');
+
+    if (error) {
+      statusBox.className = "status err";
+      statusBox.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    statusBox.className = "status ok";
+    statusBox.textContent = "Connecté ✅ - " + eleves.length + " élève(s)";
+
+    const listeDiv = document.getElementById('listeEleves');
+    listeDiv.innerHTML = "";
+
+    if (eleves.length === 0) {
+      const p = document.createElement('p');
+      p.style.textAlign = 'center';
+      p.textContent = "Aucun élève. Ajoute un élève dans Supabase > Table Editor > eleves";
+      listeDiv.appendChild(p);
+      return;
+    }
+
+    eleves.forEach(e => {
+      const dernier = e.paiements && e.paiements[0] ? e.paiements[0] : { montant_paye: 0, reste_a_payer: 0 };
+
+      // SECURITE 2 : On utilise textContent, jamais innerHTML avec des données
+      const div = document.createElement('div');
+      div.className = 'liste-eleve';
+
+      const infoDiv = document.createElement('div');
+      const nomB = document.createElement('b');
+      nomB.textContent = e.nom; // Protégé contre XSS
+      const span = document.createElement('span');
+      span.textContent = " " + e.classe + " - Payé : " + dernier.montant_paye + " F";
+      infoDiv.appendChild(nomB);
+      infoDiv.appendChild(document.createElement('br'));
+      infoDiv.appendChild(span);
+
+      const btn = document.createElement('button');
+      btn.className = 'btn-voir';
+      btn.textContent = 'Voir reçu';
+      // SECURITE 3 : On ne charge le numéro que quand on clique
+      btn.onclick = async () => {
+        const { data: detail } = await supabaseClient
+          .from('eleves')
+          .select('tel_parent')
+          .eq('id', e.id)
+          .single();
+        ouvrirRecu(e.nom, e.classe, dernier.montant_paye, dernier.reste_a_payer, detail ? detail.tel_parent : "");
+      };
+
+      div.appendChild(infoDiv);
+      div.appendChild(btn);
+      listeDiv.appendChild(div);
+    });
+  }
 
   function ouvrirRecu(nom, classe, paye, reste, telParent) {
-    document.getElementById('rNom').innerText = nom;
-    document.getElementById('rClasse').innerText = classe;
-    document.getElementById('rPaye').innerText = paye + " FCFA";
-    document.getElementById('rReste').innerText = reste + " FCFA";
-    document.getElementById('rDate').innerText = new Date().toLocaleDateString('fr-FR');
+    // Validation du numéro : doit être 225 + 10 chiffres
+    if (telParent && !/^225\d{10}$/.test(telParent)) {
+      alert("Numéro parent invalide, envoi WhatsApp bloqué pour sécurité");
+      telParent = "";
+    }
+    document.getElementById('rNom').textContent = nom;
+    document.getElementById('rClasse').textContent = classe;
+    document.getElementById('rPaye').textContent = paye + " FCFA";
+    document.getElementById('rReste').textContent = reste + " FCFA";
+    document.getElementById('rDate').textContent = new Date().toLocaleDateString('fr-FR');
+    document.getElementById('recuEcole').textContent = nomEcoleActuel;
     telParentActuel = telParent;
     document.getElementById('recuPopup').classList.add('active');
   }
 
   function fermerRecu() {
     document.getElementById('recuPopup').classList.remove('active');
-    telParentActuel = ""; // SECURITE : on efface le numéro
+    telParentActuel = ""; // Efface le numéro
   }
 
   function envoyerWhatsApp() {
     if (!telParentActuel) { alert("Numéro du parent manquant"); return; }
-    let nom = document.getElementById('rNom').innerText;
-    let paye = document.getElementById('rPaye').innerText;
-    let message = "Bonjour, voici le reçu de paiement pour " + nom + " : " + paye + " payé. Merci - Ecole Les Champions";
+    const nom = document.getElementById('rNom').textContent;
+    const paye = document.getElementById('rPaye').textContent;
+    const message = "Bonjour, voici le reçu de paiement pour " + nom + " : " + paye + " payé. Merci - " + nomEcoleActuel;
     window.open("https://wa.me/" + telParentActuel + "?text=" + encodeURIComponent(message), "_blank");
   }
 
-  function telechargerPDF() {
-    alert("Dans la fenêtre qui s'ouvre, choisis 'Enregistrer en PDF'");
-    imprimerRecu();
-  }
+  function telechargerPDF() { alert("Choisis 'Enregistrer en PDF'"); imprimerRecu(); }
 
   function imprimerRecu() {
-    let contenu = document.getElementById('recuContenu').innerHTML;
-    let fenetre = window.open('', '', 'width=400,height=600');
-    fenetre.document.write('<html><head><title>Reçu</title><style>body{font-family:Arial;padding:20px} .recu-ligne{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}</style></head><body>' + contenu + '</body></html>');
+    const contenu = document.getElementById('recuContenu').innerHTML;
+    const fenetre = window.open('', '', 'width=400,height=600');
+    fenetre.document.write('<html><body>' + contenu + '</body></html>');
     fenetre.document.close();
     fenetre.print();
   }
-</script>
 
+  chargerEleves();
+</script>
 </body>
 </html>
