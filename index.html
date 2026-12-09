@@ -1,140 +1,127 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
-<title>Ecole Manager - V2 Sécurisée</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f1f5f9;color:#0f172a}.top{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between}.card{background:#fff;margin:12px;padding:16px;border-radius:12px}input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}button{background:#0ea5e9;color:#fff;border:none;font-weight:bold;cursor:pointer}button.green{background:#16a34a}button.orange{background:#f97316}button.dark{background:#0f172a}.row{display:flex;gap:8px}.row>*{flex:1}.kpi{display:flex;gap:10px}.kpi div{flex:1;background:#fff;padding:14px;border-radius:12px;text-align:center}.badge{background:#fee2e2;color:#b91c1c;padding:4px 8px;border-radius:20px;font-size:12px}.badge.ok{background:#dcfce7;color:#166534}.eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin:8px 0}.hidden{display:none}
-@media print{body *{visibility:hidden}#recu,#recu *{visibility:visible}#recu{position:absolute;left:0;top:0;width:100%}.no-print{display:none!important}}
-#recu{border:2px solid #000;padding:20px;margin:10px;background:#fff}
-.sign{display:flex;justify-content:space-between;margin-top:40px}.cachet{border:2px dashed #0f172a;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reçu - Ecole Les Champions</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f2f2f2; padding: 15px; }
+    .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; }
+    h1 { font-size: 20px; text-align: center; margin-bottom: 5px; }
+    .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 15px; }
+    .liste-eleve { background: #f8f8f8; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-voir { background: #1a73e8; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+
+    /* POPUP RECU */
+    .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; padding: 15px; z-index: 100; }
+    .overlay.active { display: flex; }
+    .recu-box { background: white; width: 100%; max-width: 420px; padding: 20px; border-radius: 12px; }
+    .recu-header { text-align: center; border-bottom: 2px dashed #333; padding-bottom: 10px; margin-bottom: 15px; }
+    .recu-header h2 { font-size: 18px; }
+    .recu-ligne { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 15px; }
+    .recu-ligne b { text-align: right; }
+    .signature { margin-top: 25px; display: flex; justify-content: space-between; font-size: 13px; color: #555; }
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .actions button { padding: 12px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; }
+    .btn-whatsapp { background: #25D366; color: white; }
+    .btn-download { background: #1a73e8; color: white; }
+    .btn-print { background: #ff9800; color: white; }
+    .btn-close { background: #eee; color: #333; }
+  </style>
 </head>
 <body>
-<div class="top no-print"><b>🎓 Ecole Manager V2 - Sécurisée</b><span id="ecoleNom"></span></div>
 
-<div id="login" class="card">
-<h2>Bienvenue - Gestion d'école Abidjan</h2>
-<p>1er mois gratuit - Ensuite 15 000 F / mois</p>
-<input id="nomEcole" placeholder="Nom de ton école" maxlength="50" autocomplete="off">
-<input id="pinEcole" placeholder="PIN à 4 chiffres" inputmode="numeric" maxlength="4" autocomplete="off">
-<button onclick="entrer()">Entrer dans mon école →</button>
-<p id="msgLogin" style="color:red;font-size:13px"></p>
-</div>
+  <div class="container">
+    <h1>ECOLE LES CHAMPIONS</h1>
+    <p class="subtitle">Liste des paiements - Décembre 2026</p>
 
-<div id="app" class="hidden">
-<div class="card no-print">
-<div class="kpi"><div><small>Élèves</small><h2 id="nbEleves">0</h2></div><div><small>Encaissé</small><h2 id="total">0 F</h2></div><div><small>Impayés</small><h2 id="nbImpayes">0</h2></div></div>
-<div class="row"><button class="orange" onclick="showImpayes()">⚠️ Voir les Impayés</button><button onclick="showTous()">👥 Voir Tous</button></div>
-<div class="row"><button class="green" onclick="exportData()">💾 Sauvegarder</button><button class="dark" onclick="document.getElementById('importFile').click()">📂 Restaurer</button><input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)"></div>
-</div>
-<div class="card no-print">
-<h3>➕ Ajouter un élève</h3>
-<input id="nomEleve" placeholder="Nom et prénom" maxlength="60">
-<select id="niveauEleve"><option>Maternelle</option><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>2nde</option><option>1ère</option><option>Terminale</option><option>BTS 1</option><option>BTS 2</option><option>Licence 1</option><option>Licence 2</option><option>Licence 3</option></select>
-<input id="fraisEleve" placeholder="Frais total ex: 150000" type="number" min="0" max="5000000">
-<button onclick="ajouterEleve()">Ajouter l'élève</button>
-</div>
-<div class="card no-print"><h3>💳 Abonnement - 15 000 F / mois</h3><p>Wave / Orange Money :</p><h2 style="text-align:center;color:#0ea5e9">+225 XX XX XX XX</h2><button class="green" onclick="payerAbonnement()">J’ai payé, activer sur WhatsApp</button></div>
-<div class="card"><h3 id="titreListe">Liste des élèves</h3><div id="liste"></div></div>
-<div class="card no-print"><button onclick="deconnexion()">Se déconnecter</button></div>
-</div>
+    <!-- EXEMPLE ELEVE 1 -->
+    <div class="liste-eleve">
+      <div>
+        <b>Awa Koné</b><br>
+        <span>CE1 - Payé : 15.000 F</span>
+      </div>
+      <button class="btn-voir" onclick="ouvrirRecu('Awa Koné', 'CE1', '15000', '5000', '2250700000000')">Voir reçu</button>
+    </div>
 
-<div id="recu" class="hidden">
-<h2 style="text-align:center" id="recuEcole"></h2>
-<p style="text-align:center">Abidjan - Côte d'Ivoire<br>REÇU DE PAIEMENT</p><hr>
-<p><b>Reçu N°:</b> <span id="recuNum"></span> | <b>Date:</b> <span id="recuDate"></span></p>
-<p><b>Élève:</b> <span id="recuEleve"></span></p><p><b>Niveau:</b> <span id="recuNiveau"></span></p>
-<p><b>Montant payé:</b> <b id="recuMontant"></b></p><p><b>Total:</b> <span id="recuTotal"></span> | <b>Reste:</b> <span id="recuReste"></span></p>
-<div class="sign"><div><p>Le Parent<br><br>__________________</p></div><div class="cachet">CACHET<br>DE L'ÉCOLE</div><div><p>Le Directeur<br><br>__________________<br>Signature</p></div></div>
-<button class="no-print" onclick="window.print()">🖨️ Imprimer</button><button class="no-print" onclick="fermerRecu()">Fermer</button>
-</div>
+    <!-- EXEMPLE ELEVE 2 -->
+    <div class="liste-eleve">
+      <div>
+        <b>Yao Kouassi</b><br>
+        <span>CP2 - Payé : 10.000 F</span>
+      </div>
+      <button class="btn-voir" onclick="ouvrirRecu('Yao Kouassi', 'CP2', '10000', '10000', '2250500000000')">Voir reçu</button>
+    </div>
+  </div>
+
+  <!-- POPUP RECU -->
+  <div class="overlay" id="recuPopup">
+    <div class="recu-box">
+      <div id="recuContenu">
+        <div class="recu-header">
+          <h2>ECOLE LES CHAMPIONS</h2>
+          <p>Reçu de paiement</p>
+        </div>
+        <div class="recu-ligne"><span>Élève :</span><b id="rNom"></b></div>
+        <div class="recu-ligne"><span>Classe :</span><b id="rClasse"></b></div>
+        <div class="recu-ligne"><span>Montant payé :</span><b id="rPaye"></b></div>
+        <div class="recu-ligne"><span>Reste à payer :</span><b id="rReste"></b></div>
+        <div class="recu-ligne"><span>Date :</span><b id="rDate"></b></div>
+        <div class="signature">
+          <span>Signature Directeur</span>
+          <span>________________</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-whatsapp" onclick="envoyerWhatsApp()">🟢 Envoyer sur WhatsApp</button>
+        <button class="btn-download" onclick="telechargerPDF()">⬇️ Télécharger en PDF</button>
+        <button class="btn-print" onclick="imprimerRecu()">🖨️ Imprimer</button>
+        <button class="btn-close" onclick="fermerRecu()">Fermer</button>
+      </div>
+    </div>
+  </div>
 
 <script>
-// --- SÉCURITÉ : Fonctions de protection ---
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setText(id,txt){document.getElementById(id).textContent=txt}
-async function hashPIN(pin,ecole){
-  const data=new TextEncoder().encode(ecole+"::"+pin+"::ecole-manager-salt-2026");
-  const buf=await crypto.subtle.digest("SHA-256",data);
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-let tentatives=0, bloqueJusqua=0;
-function cleanNom(n){return n.trim().replace(/[<>"'\/\\;]/g,"").slice(0,60).toUpperCase()}
+  let telParentActuel = "";
 
-let currentEcole="",eleves=[],filtre="tous";
-function save(){try{localStorage.setItem("ecole_"+currentEcole,JSON.stringify(eleves))}catch(e){alert("Stockage plein")}}
-function load(){try{eleves=JSON.parse(localStorage.getItem("ecole_"+currentEcole)||"[]");if(!Array.isArray(eleves))eleves=[]}catch(e){eleves=[]}}
+  function ouvrirRecu(nom, classe, paye, reste, telParent) {
+    document.getElementById('rNom').innerText = nom;
+    document.getElementById('rClasse').innerText = classe;
+    document.getElementById('rPaye').innerText = paye + " FCFA";
+    document.getElementById('rReste').innerText = reste + " FCFA";
+    document.getElementById('rDate').innerText = new Date().toLocaleDateString('fr-FR');
+    telParentActuel = telParent;
+    document.getElementById('recuPopup').classList.add('active');
+  }
 
-async function entrer(){
-  if(Date.now()<bloqueJusqua)return setText("msgLogin","Trop d'essais. Attends 30 secondes.");
-  let n=cleanNom(document.getElementById("nomEcole").value);
-  let p=document.getElementById("pinEcole").value.trim();
-  if(!n||!/^\d{4}$/.test(p))return setText("msgLogin","Nom requis + PIN de 4 chiffres exactement.");
-  let h=await hashPIN(p,n);
-  let key="pin_hash_"+n;let saved=localStorage.getItem(key);
-  if(saved && saved!==h){tentatives++;if(tentatives>=3){bloqueJusqua=Date.now()+30000;tentatives=0;return setText("msgLogin","3 essais ratés. Bloqué 30 sec.");}return setText("msgLogin","PIN incorrect. Essai "+tentatives+"/3");}
-  if(!saved)localStorage.setItem(key,h);
-  tentatives=0;currentEcole=n;setText("ecoleNom",n);
-  document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");load();render();
-}
-function ajouterEleve(){
-  let nom=cleanNom(document.getElementById("nomEleve").value);
-  let niv=document.getElementById("niveauEleve").value;
-  let frais=parseInt(document.getElementById("fraisEleve").value||0);
-  if(!nom)return alert("Mets le nom de l'élève");
-  if(isNaN(frais)||frais<0||frais>5000000)return alert("Montant invalide (0 à 5 000 000 F)");
-  if(eleves.some(e=>e.nom===nom && e.niv===niv))return alert("Cet élève existe déjà dans cette classe.");
-  eleves.push({id:Date.now()+Math.floor(Math.random()*1000),nom,niv,frais,paye:0});save();render();
-  document.getElementById("nomEleve").value="";document.getElementById("fraisEleve").value="";
-}
-function payer(id){
-  let input=prompt("Combien payé ? (en F, chiffres uniquement)");
-  if(input===null)return;
-  let m=parseInt(input.replace(/[^0-9]/g,""));
-  if(isNaN(m)||m<=0||m>5000000)return alert("Montant invalide");
-  let e=eleves.find(x=>x.id===id);if(!e)return;
-  if(e.paye+m>e.frais)return alert("Ce montant dépasse le reste à payer : "+(e.frais-e.paye)+" F");
-  e.paye+=m;save();render();afficherRecu(e,m);
-}
-function afficherRecu(e,montant){
-  document.getElementById("recu").classList.remove("hidden");window.scrollTo(0,0);
-  setText("recuEcole",currentEcole);setText("recuNum","REC-"+Date.now().toString().slice(-6));
-  setText("recuDate",new Date().toLocaleDateString("fr-FR"));setText("recuEleve",e.nom);setText("recuNiveau",e.niv);
-  setText("recuMontant",montant.toLocaleString()+" F");setText("recuTotal",e.frais.toLocaleString()+" F");setText("recuReste",(e.frais-e.paye).toLocaleString()+" F");
-}
-function fermerRecu(){document.getElementById("recu").classList.add("hidden")}
-function showImpayes(){filtre="impayes";render()}function showTous(){filtre="tous";render()}
-function exportData(){let blob=new Blob([JSON.stringify({ecole:currentEcole,eleves,version:"V2-secure"})],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=currentEcole+"_sauvegarde.json";a.click()}
-function importData(ev){
-  let f=ev.target.files[0];if(!f||f.size>1000000)return alert("Fichier trop grand");
-  let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);let arr=d.eleves||d;if(!Array.isArray(arr))throw new Error();arr=arr.filter(e=>e && typeof e.nom==="string" && typeof e.frais==="number");eleves=arr.slice(0,2000);save();render();alert("Données restaurées !")}catch(e){alert("Fichier invalide") }};r.readAsText(f);
-}
-function supprimer(id){if(confirm("Supprimer cet élève ?")){eleves=eleves.filter(x=>x.id!==id);save();render()}}
-function deconnexion(){currentEcole="";eleves=[];location.reload()}
-function payerAbonnement(){window.open("https://wa.me/225XXXXXXXXX?text="+encodeURIComponent("Bonjour, j’ai payé mon abonnement Ecole Manager pour "+currentEcole))}
-function render(){
-  let liste=document.getElementById("liste");liste.innerHTML="";
-  let aAfficher=eleves.filter(e=>filtre==="impayes"?e.paye<e.frais:true);
-  setText("titreListe",filtre==="impayes"?"⚠️ Impayés ("+aAfficher.length+")":"Liste des élèves ("+eleves.length+")");
-  let total=0,imp=0;eleves.forEach(e=>{total+=e.paye;if(e.paye<e.frais)imp++});
-  setText("nbEleves",eleves.length);setText("total",total.toLocaleString()+" F");setText("nbImpayes",imp);
-  if(!aAfficher.length){let p=document.createElement("p");p.textContent="Aucun élève ici.";liste.appendChild(p);return;}
-  aAfficher.forEach(e=>{
-    let reste=e.frais-e.paye;
-    let div=document.createElement("div");div.className="eleve";
-    let b=document.createElement("b");b.textContent=e.nom+" - "+e.niv;div.appendChild(b);
-    let p=document.createElement("p");p.textContent=`Payé: ${e.paye.toLocaleString()} F / Total: ${e.frais.toLocaleString()} F - Reste: ${reste.toLocaleString()} F`;div.appendChild(p);
-    let s=document.createElement("span");s.className="badge"+(reste===0?" ok":"");s.textContent=reste===0?"✅ PAYÉ":"❌ NON PAYÉ";div.appendChild(s);
-    let row=document.createElement("div");row.className="row";
-    let b1=document.createElement("button");b1.className="green";b1.textContent="💰 Payer";b1.onclick=()=>payer(e.id);
-    let b2=document.createElement("button");b2.textContent="🧾 Reçu";b2.onclick=()=>afficherRecu(e,e.paye);
-    let b3=document.createElement("button");b3.className="dark";b3.textContent="Supprimer";b3.onclick=()=>supprimer(e.id);
-    row.append(b1,b2,b3);div.appendChild(row);liste.appendChild(div);
-  });
-}
+  function fermerRecu() {
+    document.getElementById('recuPopup').classList.remove('active');
+    telParentActuel = ""; // SECURITE : on efface le numéro
+  }
+
+  function envoyerWhatsApp() {
+    if (!telParentActuel) { alert("Numéro du parent manquant"); return; }
+    let nom = document.getElementById('rNom').innerText;
+    let paye = document.getElementById('rPaye').innerText;
+    let message = "Bonjour, voici le reçu de paiement pour " + nom + " : " + paye + " payé. Merci - Ecole Les Champions";
+    window.open("https://wa.me/" + telParentActuel + "?text=" + encodeURIComponent(message), "_blank");
+  }
+
+  function telechargerPDF() {
+    alert("Dans la fenêtre qui s'ouvre, choisis 'Enregistrer en PDF'");
+    imprimerRecu();
+  }
+
+  function imprimerRecu() {
+    let contenu = document.getElementById('recuContenu').innerHTML;
+    let fenetre = window.open('', '', 'width=400,height=600');
+    fenetre.document.write('<html><head><title>Reçu</title><style>body{font-family:Arial;padding:20px} .recu-ligne{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}</style></head><body>' + contenu + '</body></html>');
+    fenetre.document.close();
+    fenetre.print();
+  }
 </script>
+
 </body>
 </html>
